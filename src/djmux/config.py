@@ -35,10 +35,14 @@ class _RedactedConfig(dict):
         if isinstance(value, dict):
             return {
                 k: (
-                    "***" if any(s in k.lower() for s in cls._SECRET_KEYS) and v else cls._redact(v)
+                    "***"
+                    if any(s in str(k).lower() for s in cls._SECRET_KEYS) and v
+                    else cls._redact(v)
                 )
                 for k, v in value.items()
             }
+        if isinstance(value, (list, tuple)):
+            return type(value)(cls._redact(v) for v in value)
         return value
 
     def __repr__(self) -> str:

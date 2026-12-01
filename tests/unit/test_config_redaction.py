@@ -50,3 +50,17 @@ def test_behaves_as_a_plain_dict():
     c["y"] = 2
     assert c == {"x": 1, "y": 2}
     assert sorted(c) == ["x", "y"]
+
+
+def test_secrets_inside_lists_are_hidden():
+    c = _RedactedConfig({"stores": [{"name": "raw", "secret_key": "s3cr3t"}]})
+    r = repr(c)
+    assert "s3cr3t" not in r
+    assert "'name': 'raw'" in r
+
+
+def test_non_string_keys_do_not_break_the_display():
+    c = _RedactedConfig({"ports": {8080: "web"}, "password": "hunter2"})
+    r = repr(c)
+    assert "8080: 'web'" in r
+    assert "hunter2" not in r
